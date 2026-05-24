@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introducing Canada - Slide Deck</title>
+  <style>
+    :root {
+      --red: #d80621;
+      --ink: #17202a;
+      --muted: #5d6a75;
+      --paper: #fffaf1;
+      --snow: #f6f8fb;
+      --pine: #0f4c3a;
+      --lake: #1f7a9b;
+      --gold: #c68a1a;
+      --line: rgba(23, 32, 42, 0.15);
+      --shadow: 0 22px 60px rgba(23, 32, 42, 0.2);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(216, 6, 33, 0.11), transparent 34%),
+        linear-gradient(315deg, rgba(31, 122, 155, 0.13), transparent 40%),
+        var(--snow);
+      overflow: hidden;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      padding: clamp(28px, 5vw, 72px);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: grid;
+      align-items: stretch;
+    }
+
+    .canvas {
+      width: min(1180px, 100%);
+      height: min(665px, calc(100vh - 56px));
+      margin: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(23, 32, 42, 0.12);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      padding: clamp(34px, 5vw, 58px);
+      display: grid;
+      gap: 26px;
+      min-height: 100%;
+    }
+
+    .split {
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      align-items: center;
+    }
+
+    .topline {
+      color: var(--red);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: clamp(3rem, 8vw, 6.8rem);
+      line-height: 0.9;
+      letter-spacing: 0;
+      max-width: 860px;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4.4vw, 4.4rem);
+      line-height: 0.97;
+      letter-spacing: 0;
+      max-width: 850px;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      line-height: 1.2;
+    }
+
+    .lead {
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      line-height: 1.45;
+      color: #26323d;
+      max-width: 840px;
+    }
+
+    .small {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .stat {
+      display: grid;
+      gap: 6px;
+      min-height: 112px;
+      align-content: start;
+    }
+
+    .stat strong {
+      font-size: clamp(1.9rem, 3vw, 3rem);
+      line-height: 1;
+      color: var(--red);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 10px;
+      color: #26323d;
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      line-height: 1.35;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 700;
+      background: #fff;
+      color: #27323d;
+      font-size: 0.94rem;
+    }
+
+    .visual {
+      min-height: 300px;
+      border-radius: 8px;
+      border: 1px solid rgba(23, 32, 42, 0.12);
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flag {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      height: 100%;
+      min-height: 330px;
+      background: white;
+    }
+
+    .flag::before, .flag::after {
+      content: "";
+      background: var(--red);
+    }
+
+    .leaf {
+      display: grid;
+      place-items: center;
+    }
+
+    .leaf svg {
+      width: 54%;
+      max-width: 210px;
+      fill: var(--red);
+    }
+
+    .map {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,250,241,0.52)),
+        radial-gradient(circle at 70% 20%, rgba(31,122,155,0.28), transparent 36%),
+        #edf5f5;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+    }
+
+    .map svg {
+      width: 96%;
+      max-height: 410px;
+    }
+
+    .map path.land {
+      fill: #d7eadf;
+      stroke: var(--pine);
+      stroke-width: 2.4;
+      stroke-linejoin: round;
+    }
+
+    .map circle {
+      fill: var(--red);
+      stroke: white;
+      stroke-width: 3;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 10px;
+      height: 100%;
+      padding: 10px;
+      background: #101820;
+    }
+
+    .photo {
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+      min-height: 130px;
+    }
+
+    .photo span {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      right: 12px;
+      color: white;
+      font-weight: 800;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.45);
+      font-size: 0.95rem;
+    }
+
+    .skyline {
+      background: linear-gradient(#bee3ee 0 44%, #e8f1ef 44% 100%);
+    }
+    .skyline::before {
+      content: "";
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 28%;
+      height: 42%;
+      background:
+        linear-gradient(to top, #24333d 0 28%, transparent 28%),
+        linear-gradient(90deg, transparent 0 5%, #445562 5% 11%, transparent 11% 15%, #2f414d 15% 22%, transparent 22% 28%, #536574 28% 38%, transparent 38% 43%, #263947 43% 47%, transparent 47% 53%, #3a4f5d 53% 64%, transparent 64% 70%, #263947 70% 75%, transparent 75% 80%, #536574 80% 92%, transparent 92%);
+    }
+    .skyline::after {
+      content: "";
+      position: absolute;
+      left: 47%;
+      bottom: 27%;
+      width: 18px;
+      height: 74%;
+      background: #1f303b;
+      clip-path: polygon(43% 0, 57% 0, 57% 48%, 100% 48%, 100% 58%, 57% 58%, 57% 100%, 43% 100%, 43% 58%, 0 58%, 0 48%, 43% 48%);
+    }
+
+    .parliament {
+      background: linear-gradient(#e3f2f6 0 48%, #c9ddcf 48% 100%);
+    }
+    .parliament::before {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 23%;
+      height: 42%;
+      background:
+        linear-gradient(90deg, #8f7961 0 12%, transparent 12% 16%, #8f7961 16% 37%, transparent 37% 43%, #6d5c4c 43% 57%, transparent 57% 63%, #8f7961 63% 84%, transparent 84% 88%, #8f7961 88% 100%);
+      clip-path: polygon(0 22%, 8% 22%, 8% 10%, 16% 10%, 16% 22%, 40% 22%, 40% 0, 60% 0, 60% 22%, 84% 22%, 84% 10%, 92% 10%, 92% 22%, 100% 22%, 100% 100%, 0 100%);
+    }
+    .parliament::after {
+      content: "";
+      position: absolute;
+      left: 46%;
+      bottom: 66%;
+      width: 8%;
+      height: 20%;
+      background: #6d5c4c;
+      clip-path: polygon(50% 0, 100% 28%, 80% 28%, 80% 100%, 20% 100%, 20% 28%, 0 28%);
+    }
+
+    .mountains {
+      background: linear-gradient(#bfe5f2 0 45%, #4d8e98 45% 100%);
+    }
+    .mountains::before {
+      content: "";
+      position: absolute;
+      inset: 20% 0 30%;
+      background: linear-gradient(135deg, #244836 0 32%, #f4f7fb 32% 39%, #2f6749 39% 100%);
+      clip-path: polygon(0 100%, 18% 34%, 30% 65%, 45% 18%, 62% 70%, 75% 28%, 100% 100%);
+    }
+    .mountains::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 32%;
+      background: linear-gradient(180deg, #337887, #1f5a6a);
+    }
+
+    .food {
+      background: #fff6e1;
+    }
+    .food::before {
+      content: "";
+      position: absolute;
+      inset: 17% 15% 18%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 35%, #7b3f19 0 9%, transparent 10%),
+        radial-gradient(circle at 58% 50%, #7b3f19 0 8%, transparent 9%),
+        radial-gradient(circle at 45% 68%, #7b3f19 0 7%, transparent 8%),
+        radial-gradient(circle, #e1b052 0 57%, #9d6b2f 58% 63%, transparent 64%);
+    }
+
+    .food::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: 14%;
+      height: 18%;
+      background: linear-gradient(90deg, #c7332d, #f0d1a0, #c7332d);
+      border-radius: 999px;
+      opacity: 0.9;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .timeline .card {
+      border-top: 6px solid var(--red);
+    }
+
+    .section-number {
+      position: absolute;
+      right: 28px;
+      bottom: 22px;
+      font-size: 0.85rem;
+      color: rgba(23, 32, 42, 0.45);
+      font-weight: 800;
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(23, 32, 42, 0.16);
+      border-radius: 999px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 28px rgba(23, 32, 42, 0.15);
+      backdrop-filter: blur(12px);
+    }
+
+    button {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--red); color: var(--red); }
+    .counter { min-width: 72px; text-align: center; font-weight: 800; font-size: 0.9rem; }
+
+    .source-list {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .source-list a { color: #0b6385; font-weight: 700; }
+
+    @media (max-width: 820px) {
+      body { overflow: auto; }
+      .deck { height: auto; min-height: 100vh; }
+      .slide {
+        position: relative;
+        display: grid;
+        min-height: 100vh;
+        padding: 18px;
+      }
+      .slide:not(.active) { display: none; }
+      .canvas { height: auto; min-height: calc(100vh - 70px); }
+      .content, .split { grid-template-columns: 1fr; }
+      .grid.two, .grid.three, .timeline { grid-template-columns: 1fr; }
+      .visual { min-height: 250px; }
+      h1 { font-size: clamp(2.6rem, 18vw, 5.2rem); }
+      h2 { font-size: clamp(2rem, 11vw, 3.4rem); }
+      .nav { bottom: 8px; }
+    }
+
+    @media print {
+      body { overflow: visible; background: white; }
+      .deck { height: auto; }
+      .slide, .slide.active {
+        position: relative;
+        display: grid;
+        page-break-after: always;
+        width: 100vw;
+        height: 100vh;
+        padding: 0;
+      }
+      .canvas {
+        width: 100vw;
+        height: 100vh;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-live="polite">
+    <section class="slide active">
+      <div class="canvas">
+        <div class="content split">
+          <div class="grid">
+            <p class="topline">Country Introduction</p>
+            <h1>Canada</h1>
+            <p class="lead">A northern country shaped by vast landscapes, parliamentary democracy, Indigenous histories, immigration, bilingual institutions, and strong regional identities.</p>
+            <div class="tag-row">
+              <span class="tag">North America</span>
+              <span class="tag">Ottawa</span>
+              <span class="tag">10 provinces</span>
+              <span class="tag">3 territories</span>
+            </div>
+          </div>
+          <div class="visual flag" aria-label="Canadian flag illustration">
+            <div></div>
+            <div class="leaf">
+              <svg viewBox="0 0 100 110" role="img" aria-label="Maple leaf">
+                <path d="M50 3 58 28 76 15 70 38 94 36 74 51 88 65 64 63 62 88 52 75 51 108 49 108 48 75 38 88 36 63 12 65 26 51 6 36 30 38 24 15 42 28z"/>
+              </svg>
+            </div>
+            <div></div>
+          </div>
+        </div>
+        <span class="section-number">1 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">Basic Information</p>
+            <h2>Fast facts</h2>
+          </div>
+          <div class="grid three">
+            <div class="card stat"><strong>41.47M</strong><h3>Population</h3><p class="small">Statistics Canada preliminary estimate for January 1, 2026.</p></div>
+            <div class="card stat"><strong>9.98M km²</strong><h3>Land and water area</h3><p class="small">The second-largest country in the world by total area.</p></div>
+            <div class="card stat"><strong>1867</strong><h3>Confederation</h3><p class="small">The Dominion of Canada formed on July 1, 1867.</p></div>
+            <div class="card stat"><strong>Ottawa</strong><h3>Capital city</h3><p class="small">Located in Ontario, across the river from Gatineau, Quebec.</p></div>
+            <div class="card stat"><strong>$ CAD</strong><h3>Currency</h3><p class="small">Canadian dollar, commonly called the loonie for the $1 coin.</p></div>
+            <div class="card stat"><strong>EN + FR</strong><h3>Official languages</h3><p class="small">English and French have equal status in federal institutions.</p></div>
+          </div>
+        </div>
+        <span class="section-number">2 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content split">
+          <div class="grid">
+            <p class="topline">Geography</p>
+            <h2>A country of regions</h2>
+            <ul>
+              <li>Canada stretches from the Atlantic to the Pacific and north to the Arctic Ocean.</li>
+              <li>Major regions include the Atlantic provinces, Quebec, Ontario, the Prairies, British Columbia, and the North.</li>
+              <li>Landscapes include boreal forest, tundra, mountains, lakes, farmland, coastlines, and large urban corridors.</li>
+            </ul>
+          </div>
+          <div class="visual map" aria-label="Stylized map of Canada">
+            <svg viewBox="0 0 720 420" role="img" aria-label="Canada map with major cities">
+              <path class="land" d="M49 232 96 196 142 203 177 164 231 172 264 138 315 154 357 124 405 147 454 112 497 142 557 119 604 155 673 142 640 198 662 238 612 247 575 292 518 276 470 315 414 287 359 315 301 285 256 307 205 276 150 287 104 258z"/>
+              <path class="land" d="M81 128 123 96 164 112 155 148 111 153z"/>
+              <path class="land" d="M554 68 604 54 648 76 627 112 575 105z"/>
+              <circle cx="469" cy="250" r="8"><title>Ottawa</title></circle>
+              <circle cx="431" cy="268" r="8"><title>Toronto</title></circle>
+              <circle cx="520" cy="239" r="8"><title>Montreal</title></circle>
+              <circle cx="172" cy="250" r="8"><title>Vancouver</title></circle>
+              <circle cx="282" cy="252" r="8"><title>Calgary</title></circle>
+            </svg>
+          </div>
+        </div>
+        <span class="section-number">3 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">Government</p>
+            <h2>Constitutional monarchy and parliamentary democracy</h2>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>How it works</h3>
+              <ul>
+                <li>The monarch is Canada&apos;s head of state, represented federally by the governor general.</li>
+                <li>The prime minister is head of government and leads the cabinet.</li>
+                <li>Parliament includes the Crown, Senate, and House of Commons.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Current national figures</h3>
+              <ul>
+                <li>Prime Minister: Mark Carney, in office since March 14, 2025.</li>
+                <li>Governor General: Mary Simon as of May 24, 2026.</li>
+                <li>Governor General-designate: Louise Arbour, announced May 5, 2026.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="small">Canada is also a federation: provinces and territories have their own governments and responsibilities.</p>
+        </div>
+        <span class="section-number">4 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">History</p>
+            <h2>Key moments</h2>
+          </div>
+          <div class="timeline">
+            <div class="card"><h3>Before 1500s</h3><p class="small">First Nations, Inuit, and Métis peoples have distinct societies, languages, laws, trade routes, and cultural traditions.</p></div>
+            <div class="card"><h3>1500s-1700s</h3><p class="small">French and British empires build colonies, alliances, conflicts, and fur-trade economies.</p></div>
+            <div class="card"><h3>1867</h3><p class="small">Confederation creates Canada as a self-governing dominion within the British Empire.</p></div>
+            <div class="card"><h3>1982</h3><p class="small">The Constitution Act, 1982 patriates the constitution and includes the Charter of Rights and Freedoms.</p></div>
+          </div>
+          <p class="small">A complete introduction should also recognize colonialism, residential schools, and ongoing reconciliation with Indigenous peoples.</p>
+        </div>
+        <span class="section-number">5 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content split">
+          <div class="grid">
+            <p class="topline">Culture</p>
+            <h2>Plural, regional, and multilingual</h2>
+            <ul>
+              <li>Canadian culture combines Indigenous traditions, French and British roots, and many immigrant communities.</li>
+              <li>Regional identity matters: Quebec, the North, Atlantic Canada, the Prairies, the West Coast, and major cities all feel different.</li>
+              <li>Common values often associated with Canada include public health care, politeness, multiculturalism, hockey, outdoor life, and civic compromise.</li>
+            </ul>
+          </div>
+          <div class="visual photo-grid" aria-label="Canadian culture image collage">
+            <div class="photo mountains"><span>Outdoor landscapes</span></div>
+            <div class="photo skyline"><span>Urban life</span></div>
+            <div class="photo parliament"><span>Civic institutions</span></div>
+            <div class="photo food"><span>Shared food traditions</span></div>
+          </div>
+        </div>
+        <span class="section-number">6 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">Languages</p>
+            <h2>English, French, and many other voices</h2>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Official bilingualism</h3>
+              <ul>
+                <li>English and French are official languages of Parliament and the federal government.</li>
+                <li>Quebec is majority French-speaking and has a distinct cultural and legal identity.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Multilingual society</h3>
+              <ul>
+                <li>Many Canadians speak languages such as Punjabi, Mandarin, Cantonese, Spanish, Arabic, Tagalog, Italian, and German.</li>
+                <li>Indigenous language revitalization is an important cultural and political priority.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <span class="section-number">7 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content split">
+          <div class="grid">
+            <p class="topline">Food</p>
+            <h2>Comfort food, local ingredients, global influence</h2>
+            <ul>
+              <li>Poutine: fries, cheese curds, and gravy, strongly associated with Quebec.</li>
+              <li>Maple syrup: produced especially in Quebec, Ontario, New Brunswick, and Nova Scotia.</li>
+              <li>Butter tarts, Nanaimo bars, bannock, tourtière, smoked meat, seafood, wild rice, and Pacific salmon are common examples.</li>
+              <li>Immigration has made Canadian food deeply global, from dim sum and shawarma to Caribbean, South Asian, Filipino, and Ukrainian dishes.</li>
+            </ul>
+          </div>
+          <div class="visual food" aria-label="Stylized Canadian food illustration"></div>
+        </div>
+        <span class="section-number">8 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">Clothing</p>
+            <h2>Practical, seasonal, and culturally varied</h2>
+          </div>
+          <div class="grid three">
+            <div class="card"><h3>Winter gear</h3><p class="small">Parkas, insulated boots, mittens, tuques, scarves, and layers are essential in many regions.</p></div>
+            <div class="card"><h3>Everyday style</h3><p class="small">Casual clothing is common: denim, flannel, athletic wear, rain jackets, and outdoor brands.</p></div>
+            <div class="card"><h3>Cultural dress</h3><p class="small">Canada&apos;s communities bring many dress traditions, including Indigenous regalia, Sikh turbans, hijabs, saris, ribbon skirts, and formal multicultural clothing.</p></div>
+            <div class="card"><h3>Regional needs</h3><p class="small">West Coast rainwear, prairie cold-weather gear, and northern Arctic clothing reflect very different climates.</p></div>
+            <div class="card"><h3>Sports identity</h3><p class="small">Hockey jerseys, curling gear, and team apparel are common symbols of local pride.</p></div>
+            <div class="card"><h3>Indigenous design</h3><p class="small">Beadwork, moccasins, parkas, sealskin work, and woven items vary by nation, place, and purpose.</p></div>
+          </div>
+        </div>
+        <span class="section-number">9 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content split">
+          <div class="grid">
+            <p class="topline">Architecture</p>
+            <h2>Old stone, glass towers, and climate-minded design</h2>
+            <ul>
+              <li>Parliament Hill in Ottawa uses Gothic Revival style and is one of Canada&apos;s best-known civic landmarks.</li>
+              <li>Quebec City preserves major French colonial and fortified architecture.</li>
+              <li>Modern skylines in Toronto, Vancouver, Montreal, Calgary, and Edmonton show dense glass-and-steel urban growth.</li>
+              <li>Indigenous architecture and northern design often emphasize place, materials, climate, and community use.</li>
+            </ul>
+          </div>
+          <div class="visual photo-grid" aria-label="Canadian architecture collage">
+            <div class="photo parliament"><span>Parliament Hill</span></div>
+            <div class="photo skyline"><span>Toronto skyline</span></div>
+            <div class="photo mountains"><span>Mountain towns</span></div>
+            <div class="photo map"><span>Regional design</span></div>
+          </div>
+        </div>
+        <span class="section-number">10 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">Other Key Aspects</p>
+            <h2>What else defines Canada?</h2>
+          </div>
+          <div class="grid three">
+            <div class="card"><h3>Economy</h3><p class="small">Major sectors include services, energy, minerals, agriculture, forestry, manufacturing, technology, and tourism.</p></div>
+            <div class="card"><h3>Education</h3><p class="small">Education is mostly provincial, with internationally known universities and colleges.</p></div>
+            <div class="card"><h3>Health care</h3><p class="small">Canada has publicly funded health insurance systems administered by provinces and territories.</p></div>
+            <div class="card"><h3>Sports</h3><p class="small">Ice hockey is culturally iconic; basketball, soccer, lacrosse, curling, skiing, and skating are also important.</p></div>
+            <div class="card"><h3>Symbols</h3><p class="small">Maple leaf, beaver, maple syrup, national parks, the red-and-white flag, and the anthem &quot;O Canada.&quot;</p></div>
+            <div class="card"><h3>Global role</h3><p class="small">Canada is active in the G7, NATO, UN institutions, international trade, development, and climate discussions.</p></div>
+          </div>
+        </div>
+        <span class="section-number">11 / 12</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="canvas">
+        <div class="content">
+          <div>
+            <p class="topline">Sources and Use</p>
+            <h2>Sources</h2>
+          </div>
+          <ul class="source-list">
+            <li>Statistics Canada, population estimate for January 1, 2026: <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/260318/dq260318b-eng.pdf">statcan.gc.ca</a></li>
+            <li>Prime Minister of Canada, Governor General-designate announcement, May 5, 2026: <a href="https://www.pm.gc.ca/en/news/news-releases/2026/05/05/prime-minister-carney-announces-kings-approval-canadas-next-governor">pm.gc.ca</a></li>
+            <li>Canada.ca, The Crown and Canada&apos;s constitutional system: <a href="https://www.canada.ca/en/canadian-heritage/services/crown-canada/about.html">canada.ca</a></li>
+            <li>Government of Canada, official languages in federal institutions: <a href="https://www.tbs-sct.canada.ca/pubs_pol/hrpubs/tb_a3/olfipr-eng.asp">tbs-sct.canada.ca</a></li>
+          </ul>
+          <p class="small">Presentation controls: use the left and right arrow keys, or the buttons below. Print from your browser to export as a PDF.</p>
+        </div>
+        <span class="section-number">12 / 12</span>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Slide controls">
+    <button type="button" id="prev" aria-label="Previous slide">&lsaquo;</button>
+    <span class="counter" id="counter">1 / 12</span>
+    <button type="button" id="next" aria-label="Next slide">&rsaquo;</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.querySelector('#counter');
+    const previous = document.querySelector('#prev');
+    const next = document.querySelector('#next');
+    let current = 0;
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle('active', slideIndex === current);
+      });
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      history.replaceState(null, '', `#${current + 1}`);
+    }
+
+    previous.addEventListener('click', () => showSlide(current - 1));
+    next.addEventListener('click', () => showSlide(current + 1));
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        showSlide(current + 1);
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        showSlide(current - 1);
+      }
+      if (event.key === 'Home') showSlide(0);
+      if (event.key === 'End') showSlide(slides.length - 1);
+    });
+
+    const start = Number.parseInt(location.hash.replace('#', ''), 10);
+    showSlide(Number.isFinite(start) ? start - 1 : 0);
+  </script>
+</body>
+</html>
